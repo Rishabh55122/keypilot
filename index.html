@@ -1,0 +1,2158 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070d0b">
+  <title>KeyPilot — AI API Playground</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070c0a;
+      --bg-glow: radial-gradient(circle at 12% 90%, rgba(46, 230, 122, 0.09), transparent 40%),
+        radial-gradient(circle at 80% 10%, rgba(46, 230, 122, 0.05), transparent 45%);
+      --panel: #0c1210;
+      --panel-elevated: #101815;
+      --input-bg: #0a0f0d;
+      --hover: #141e1a;
+      --text: #eef3f0;
+      --text-secondary: #8c9992;
+      --muted: #606d66;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --green: #35e07d;
+      --green-hover: #46ec8b;
+      --green-text: #04170c;
+      --green-soft: rgba(53, 224, 125, 0.11);
+      --green-border: rgba(53, 224, 125, 0.34);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.1);
+      --red-border: rgba(248, 113, 113, 0.32);
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    body.light {
+      color-scheme: light;
+      --bg: #f4f7f5;
+      --bg-glow: radial-gradient(circle at 12% 90%, rgba(22, 163, 74, 0.08), transparent 42%),
+        radial-gradient(circle at 80% 10%, rgba(22, 163, 74, 0.05), transparent 45%);
+      --panel: #ffffff;
+      --panel-elevated: #f8faf9;
+      --input-bg: #f4f7f5;
+      --hover: #edf2ef;
+      --text: #0f1914;
+      --text-secondary: #53635a;
+      --muted: #7b8b82;
+      --border: rgba(15, 25, 20, 0.09);
+      --border-strong: rgba(15, 25, 20, 0.16);
+      --green: #16a34a;
+      --green-hover: #15803d;
+      --green-text: #ffffff;
+      --green-soft: rgba(22, 163, 74, 0.1);
+      --green-border: rgba(22, 163, 74, 0.32);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.08);
+      --red-border: rgba(220, 38, 38, 0.28);
+      --shadow: 0 14px 36px rgba(15, 25, 20, 0.07);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image: var(--bg-glow);
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    svg {
+      display: block;
+      flex-shrink: 0;
+    }
+
+    /* Subtle bottom-left watermark like screenshot */
+    .bg-watermark {
+      position: fixed;
+      left: -30px;
+      bottom: -20px;
+      width: 240px;
+      height: 240px;
+      pointer-events: none;
+      opacity: 0.06;
+      color: var(--green);
+      z-index: 0;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 0 24px 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Topbar */
+    .topbar {
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-logo {
+      color: var(--green);
+      display: grid;
+      place-items: center;
+    }
+
+    .brand-name {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .brand-name span {
+      color: var(--green);
+    }
+
+    .brand-tagline {
+      display: flex;
+      flex-direction: column;
+      padding-left: 20px;
+      border-left: 1px solid var(--border);
+    }
+
+    .brand-tagline strong {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .brand-tagline span {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .top-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .top-icon-btn:hover {
+      background: var(--hover);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    /* Main Shell: Sidebar + Content */
+    .shell {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 185px minmax(0, 1fr);
+      gap: 18px;
+      min-height: 0;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 6px;
+    }
+
+    .nav-item {
+      width: 100%;
+      height: 42px;
+      padding: 0 14px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .nav-item:hover {
+      background: var(--hover);
+      color: var(--text);
+    }
+
+    .nav-item.active {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .nav-item.active svg {
+      color: var(--green);
+    }
+
+    /* Views */
+    .view {
+      display: none;
+      min-height: 0;
+      height: calc(100vh - 112px);
+      max-height: 820px;
+    }
+
+    .view.active {
+      display: grid;
+    }
+
+    .playground-view {
+      grid-template-columns: 370px minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    .single-view {
+      grid-template-columns: 1fr;
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .panel-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .panel-title-wrap > div {
+      min-width: 0;
+    }
+
+    .panel-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--green-soft);
+      border: 1px solid var(--green-border);
+      color: var(--green);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .panel-title-wrap h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .panel-title-wrap p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* API Setup Panel */
+    .setup-body {
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .presets-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .preset-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 18px;
+    }
+
+    .preset-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--panel-elevated);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+
+    .preset-pill:hover {
+      color: var(--text);
+      border-color: var(--green-border);
+    }
+
+    .preset-pill.active {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .field {
+      margin-bottom: 15px;
+    }
+
+    .field label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 7px;
+    }
+
+    .field label svg {
+      color: var(--text-secondary);
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .field input,
+    .field textarea,
+    .field select {
+      width: 100%;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--input-bg);
+      color: var(--text);
+      padding: 0 13px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .field input.mono {
+      font-family: var(--font-mono);
+    }
+
+    .field input::placeholder,
+    .field textarea::placeholder {
+      color: var(--muted);
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 2px var(--green-soft);
+    }
+
+    .field input.has-action {
+      padding-right: 40px;
+    }
+
+    .eye-btn {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+    }
+
+    .eye-btn:hover {
+      color: var(--text);
+      background: var(--hover);
+    }
+
+    .setup-actions {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .btn {
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--panel-elevated);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--hover);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .btn.primary {
+      background: var(--green);
+      border-color: var(--green);
+      color: var(--green-text);
+      font-weight: 600;
+      box-shadow: 0 4px 16px rgba(53, 224, 125, 0.22);
+    }
+
+    .btn.primary:hover:not(:disabled) {
+      background: var(--green-hover);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Result Card */
+    .result {
+      margin-top: auto;
+      padding-top: 16px;
+    }
+
+    .result-card {
+      border-radius: 12px;
+      border: 1px solid var(--green-border);
+      background: var(--green-soft);
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .result-card.error {
+      border-color: var(--red-border);
+      background: var(--red-soft);
+    }
+
+    .result-card[hidden] {
+      display: none;
+    }
+
+    .result-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--green);
+      color: var(--green-text);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .result-card.error .result-icon {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .result-title {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .result-desc {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+      overflow-wrap: anywhere;
+    }
+
+    /* Chat Playground */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--panel-elevated);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+      max-width: 240px;
+    }
+
+    #connectionLabel {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .status-pill.connected {
+      border-color: var(--green-border);
+      background: var(--green-soft);
+      color: var(--text);
+    }
+
+    .status-pill.failed {
+      border-color: var(--red-border);
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .status-pill.connected .status-dot {
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    .status-pill.testing .status-dot {
+      background: var(--green);
+      animation: pulse 1s infinite;
+    }
+
+    .status-pill.failed .status-dot {
+      background: var(--red);
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.35;
+      }
+    }
+
+    .messages {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .messages::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .messages::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 999px;
+    }
+
+    .empty-state {
+      margin: auto;
+      text-align: center;
+      max-width: 340px;
+    }
+
+    .empty-badge {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 16px;
+      border-radius: 14px;
+      background: var(--green-soft);
+      border: 1px solid var(--green-border);
+      color: var(--green);
+      display: grid;
+      place-items: center;
+    }
+
+    .empty-state strong {
+      display: block;
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .empty-state p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .message-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      max-width: 82%;
+    }
+
+    .message-row.user {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .msg-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--green-soft);
+      border: 1px solid var(--green-border);
+      color: var(--green);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .message-row.user .msg-avatar {
+      background: var(--panel-elevated);
+      border-color: var(--border-strong);
+      color: var(--text-secondary);
+    }
+
+    .msg-body {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 0 3px;
+    }
+
+    .message-row.user .msg-meta {
+      justify-content: flex-end;
+    }
+
+    .copy-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      padding: 1px 5px;
+      border-radius: 5px;
+      opacity: 0;
+      transition: opacity 0.15s ease, color 0.15s ease;
+    }
+
+    .message-row:hover .copy-btn {
+      opacity: 1;
+    }
+
+    .copy-btn:hover {
+      color: var(--green);
+    }
+
+    .model-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      border: 1px solid var(--green-border);
+      color: var(--green);
+    }
+
+    .model-badge[hidden] {
+      display: none;
+    }
+
+    .bubble {
+      padding: 11px 15px;
+      border-radius: 14px 14px 14px 4px;
+      background: var(--panel-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .message-row.user .bubble {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      border-radius: 14px 14px 4px 14px;
+    }
+
+    .bubble.error {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+      color: var(--red);
+    }
+
+    .typing-dots {
+      display: inline-flex;
+      gap: 5px;
+      padding: 4px 2px;
+    }
+
+    .typing-dots span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: bounce 1.2s infinite ease-in-out;
+    }
+
+    .typing-dots span:nth-child(2) {
+      animation-delay: 0.15s;
+    }
+
+    .typing-dots span:nth-child(3) {
+      animation-delay: 0.3s;
+    }
+
+    @keyframes bounce {
+
+      0%,
+      80%,
+      100% {
+        transform: translateY(0);
+        opacity: 0.35;
+      }
+
+      40% {
+        transform: translateY(-4px);
+        opacity: 1;
+      }
+    }
+
+    /* Composer */
+    .composer {
+      padding: 14px 20px 18px;
+    }
+
+    .attachments-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .attachments-bar[hidden] {
+      display: none;
+    }
+
+    .attachment-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 8px 5px 6px;
+      border-radius: 10px;
+      background: var(--panel-elevated);
+      border: 1px solid var(--green-border);
+      font-size: 12px;
+      color: var(--text);
+      max-width: 220px;
+    }
+
+    .attachment-thumb {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .attachment-file-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--green-soft);
+      color: var(--green);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .attachment-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .attachment-name {
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .attachment-size {
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .attachment-remove {
+      width: 20px;
+      height: 20px;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      padding: 0;
+    }
+
+    .attachment-remove:hover {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .bubble-attachments {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .bubble-img {
+      max-width: 220px;
+      max-height: 180px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      object-fit: cover;
+      display: block;
+    }
+
+    .bubble-file-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border-strong);
+      font-size: 12px;
+      font-family: var(--font-mono);
+      color: var(--text);
+    }
+
+    .chat-panel.drag-over {
+      border-color: var(--green);
+      box-shadow: 0 0 0 2px var(--green-soft), var(--shadow);
+    }
+
+    .composer-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 6px 6px 6px 8px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .composer-box:focus-within {
+      border-color: var(--green);
+      box-shadow: 0 0 0 2px var(--green-soft);
+    }
+
+    .attach-btn {
+      width: 36px;
+      height: 34px;
+      border: 0;
+      border-right: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      padding-right: 4px;
+    }
+
+    .attach-btn:hover {
+      color: var(--text);
+    }
+
+    .composer-box textarea {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-size: 13.5px;
+      line-height: 1.45;
+      resize: none;
+      outline: none;
+      padding: 7px 6px;
+      max-height: 120px;
+    }
+
+    .composer-box textarea::placeholder {
+      color: var(--muted);
+    }
+
+    .send-btn {
+      width: 38px;
+      height: 36px;
+      border: 0;
+      border-radius: 9px;
+      background: var(--green);
+      color: var(--green-text);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .send-btn:hover:not(:disabled) {
+      background: var(--green-hover);
+    }
+
+    .send-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .send-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Secondary Views (Saved Setups, Request Logs, Settings) */
+    .subview-body {
+      padding: 22px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .saved-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .saved-card {
+      background: var(--panel-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .saved-card h3 {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 600;
+    }
+
+    .saved-card code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      word-break: break-all;
+    }
+
+    .saved-card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .saved-card-actions .btn {
+      height: 34px;
+      font-size: 12px;
+      flex: 1;
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .log-item {
+      background: var(--panel-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .log-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .log-badge {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid var(--green-border);
+    }
+
+    .log-badge.err {
+      background: var(--red-soft);
+      color: var(--red);
+      border-color: var(--red-border);
+    }
+
+    .log-meta {
+      min-width: 0;
+    }
+
+    .log-meta strong {
+      display: block;
+      font-size: 13px;
+      font-family: var(--font-mono);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .log-meta span {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .log-time {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .settings-grid {
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .setting-row {
+      background: var(--panel-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .setting-row label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 13.5px;
+      margin-bottom: 6px;
+    }
+
+    .setting-row p {
+      margin: 0 0 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .setting-row textarea {
+      width: 100%;
+      min-height: 82px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--input-bg);
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 13px;
+      resize: vertical;
+      outline: none;
+    }
+
+    .setting-row textarea:focus {
+      border-color: var(--green);
+    }
+
+    /* Responsive */
+    @media (max-width: 1080px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        flex-direction: row;
+        overflow-x: auto;
+        padding-top: 0;
+      }
+
+      .nav-item {
+        width: auto;
+        white-space: nowrap;
+      }
+
+      .playground-view {
+        grid-template-columns: 340px minmax(0, 1fr);
+        height: auto;
+        max-height: none;
+      }
+    }
+
+    @media (max-width: 780px) {
+      .app {
+        padding: 0 14px 20px;
+      }
+
+      .brand-tagline {
+        display: none;
+      }
+
+      .playground-view {
+        grid-template-columns: 1fr;
+      }
+
+      .chat-panel {
+        height: 540px;
+      }
+
+      .view {
+        height: auto;
+        max-height: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <svg class="bg-watermark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+  </svg>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M21.9 2.6a1 1 0 0 0-1.1-.2L2.4 10.6a1 1 0 0 0 .1 1.9l6.7 2.2 2.2 6.7a1 1 0 0 0 1 .7h.1a1 1 0 0 0 .9-.6L22.2 3.7a1 1 0 0 0-.3-1.1ZM10.3 13.7l-4.5-1.5 11.4-5.1-6.9 6.6Zm2.5 5-1.5-4.5 6.6-6.9-5.1 11.4Z" />
+            </svg>
+          </div>
+          <div class="brand-name">Key<span>Pilot</span></div>
+        </div>
+        <div class="brand-tagline">
+          <strong>Your AI API playground.</strong>
+          <span>Connect. Test. Chat. Validate.</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <a class="top-icon-btn" href="https://github.com/Rishabh55122/keypilot" target="_blank" rel="noreferrer" title="GitHub"
+          aria-label="GitHub">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+            <path
+              d="M12 2C6.48 2 2 6.58 2 12.26c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49 0-.24-.01-1.05-.01-1.91-2.78.62-3.37-1.21-3.37-1.21-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.85.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.31.1-2.73 0 0 .84-.28 2.75 1.05A9.36 9.36 0 0 1 12 6.84c.85 0 1.71.12 2.51.34 1.91-1.33 2.75-1.05 2.75-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.26 10.26 0 0 0 22 12.26C22 6.58 17.52 2 12 2Z" />
+          </svg>
+        </a>
+        <button class="top-icon-btn" id="quickSaveBtn" type="button" title="Save current setup"
+          aria-label="Save current setup">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+          </svg>
+        </button>
+        <button class="top-icon-btn" id="themeToggle" type="button" title="Toggle light or dark theme"
+          aria-label="Toggle theme">
+          <svg id="themeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2" />
+            <path d="M12 20v2" />
+            <path d="m4.93 4.93 1.41 1.41" />
+            <path d="m17.66 17.66 1.41 1.41" />
+            <path d="M2 12h2" />
+            <path d="M20 12h2" />
+            <path d="m6.34 17.66-1.41 1.41" />
+            <path d="m19.07 4.93-1.41 1.41" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="shell">
+      <aside class="sidebar" aria-label="Navigation">
+        <button class="nav-item active" data-view="playground" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
+          Playground
+        </button>
+        <button class="nav-item" data-view="saved" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+          </svg>
+          Saved Setups
+        </button>
+        <button class="nav-item" data-view="logs" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 18 22 12 16 6" />
+            <polyline points="8 6 2 12 8 18" />
+          </svg>
+          Request Logs
+        </button>
+        <button class="nav-item" data-view="settings" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          Settings
+        </button>
+      </aside>
+
+      <!-- VIEW 1: Playground -->
+      <main class="view playground-view active" id="view-playground">
+        <section class="panel">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <div class="panel-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path
+                    d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+                </svg>
+              </div>
+              <div>
+                <h2>API Setup</h2>
+                <p>Connect your provider and start testing.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="setup-body">
+            <div class="presets-label">Provider Presets</div>
+            <div class="preset-pills">
+              <button type="button" class="preset-pill active" data-url="https://api.openai.com/v1"
+                data-model="gpt-4o-mini">OpenAI</button>
+              <button type="button" class="preset-pill" data-url="https://api.anthropic.com/v1"
+                data-model="claude-3-5-sonnet-latest">Anthropic</button>
+              <button type="button" class="preset-pill" data-url="https://api.groq.com/openai/v1"
+                data-model="llama-3.3-70b-versatile">Groq</button>
+              <button type="button" class="preset-pill" data-url="https://api.together.xyz/v1"
+                data-model="meta-llama/Llama-3.3-70B-Instruct-Turbo">Together</button>
+            </div>
+
+            <div class="field">
+              <label for="provider">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                </svg>
+                Provider URL
+              </label>
+              <input id="provider" class="mono" type="url" value="https://api.openai.com/v1"
+                placeholder="https://api.openai.com/v1" autocomplete="url">
+            </div>
+
+            <div class="field">
+              <label for="model">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                  <polyline points="2 17 12 22 22 17" />
+                  <polyline points="2 12 12 17 22 12" />
+                </svg>
+                Model Name
+              </label>
+              <input id="model" type="text" value="gpt-4o-mini" placeholder="gpt-4o-mini" autocomplete="off">
+            </div>
+
+            <div class="field">
+              <label for="apiKey">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path
+                    d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4" />
+                </svg>
+                API Key
+              </label>
+              <div class="input-wrap">
+                <input id="apiKey" class="has-action" type="password" placeholder="Paste your API key"
+                  autocomplete="off">
+                <button class="eye-btn" id="toggleKey" type="button" aria-label="Show API key"
+                  title="Show or hide API key">
+                  <svg id="eyeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="setup-actions">
+              <button class="btn primary" id="testButton" type="button">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="6 3 20 12 6 21 6 3" />
+                </svg>
+                Test Connection
+              </button>
+              <button class="btn" id="clearButton" type="button">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 6h18" />
+                  <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                  <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                </svg>
+                Clear Chat
+              </button>
+            </div>
+
+            <div class="result">
+              <div class="result-card" id="result" hidden>
+                <div class="result-icon" id="resultIcon"></div>
+                <div>
+                  <p class="result-title" id="resultTitle">Connection Successful</p>
+                  <p class="result-desc" id="resultDescription">Model reply: API connection successful.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel chat-panel">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <div class="panel-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+              </div>
+              <div>
+                <h2>Chat Playground</h2>
+                <p>Chat with your configured model, test responses and validate API access.</p>
+              </div>
+            </div>
+
+            <div class="status-pill" id="connectionStatus">
+              <span class="status-dot"></span>
+              <span id="connectionLabel">Not connected</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="messages" id="messages" aria-live="polite">
+            <div class="empty-state">
+              <div class="empty-badge">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m22 2-7 20-4-9-9-4Z" />
+                  <path d="M22 2 11 13" />
+                </svg>
+              </div>
+              <strong>Start a Conversation</strong>
+              <p>Your model is ready. Send a message to test the API.</p>
+            </div>
+          </div>
+
+          <form class="composer" id="chatForm">
+            <div class="attachments-bar" id="attachmentsBar" hidden></div>
+            <input type="file" id="fileInput" hidden multiple
+              accept="image/*,.txt,.md,.json,.csv,.js,.ts,.jsx,.tsx,.py,.html,.css,.xml,.yaml,.yml,.log,.sql,.env,.sh">
+            <div class="composer-box">
+              <button class="attach-btn" id="attachBtn" type="button" title="Attach files or images"
+                aria-label="Attach files or images">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path
+                    d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                </svg>
+              </button>
+              <textarea id="messageInput" rows="1" placeholder="Message your model..." autocomplete="off"
+                aria-label="Message your model"></textarea>
+              <button class="send-btn" id="sendButton" type="submit" aria-label="Send message" title="Send message">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m22 2-7 20-4-9-9-4Z" />
+                  <path d="M22 2 11 13" />
+                </svg>
+              </button>
+            </div>
+          </form>
+        </section>
+      </main>
+
+      <!-- VIEW 2: Saved Setups -->
+      <section class="view single-view" id="view-saved">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <div class="panel-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+                </svg>
+              </div>
+              <div>
+                <h2>Saved Setups</h2>
+                <p>Provider URLs and model names stored locally in your browser (API keys are never saved).</p>
+              </div>
+            </div>
+            <button class="btn primary" id="saveCurrentViewBtn" type="button" style="padding: 0 16px; height: 38px;">
+              + Save Current Setup
+            </button>
+          </div>
+          <div class="subview-body">
+            <div class="saved-grid" id="savedGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: Request Logs -->
+      <section class="view single-view" id="view-logs">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <div class="panel-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="16 18 22 12 16 6" />
+                  <polyline points="8 6 2 12 8 18" />
+                </svg>
+              </div>
+              <div>
+                <h2>Request Logs</h2>
+                <p>Live session log of API connection tests and chat completions.</p>
+              </div>
+            </div>
+            <button class="btn" id="clearLogsBtn" type="button" style="padding: 0 14px; height: 36px;">Clear
+              Logs</button>
+          </div>
+          <div class="subview-body">
+            <div class="log-list" id="logList">
+              <p style="color: var(--muted);">No requests made in this session yet.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: Settings -->
+      <section class="view single-view" id="view-settings">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <div class="panel-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="3" />
+                  <path
+                    d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                </svg>
+              </div>
+              <div>
+                <h2>Settings</h2>
+                <p>Customize model parameters and workspace behavior.</p>
+              </div>
+            </div>
+          </div>
+          <div class="subview-body">
+            <div class="settings-grid">
+              <div class="setting-row">
+                <label for="tempRange"><span>Temperature</span><span id="tempVal">0.7</span></label>
+                <p>Controls randomness. Lower values are more deterministic; higher values are more creative.</p>
+                <input id="tempRange" type="range" min="0" max="2" step="0.1" value="0.7"
+                  style="width:100%; accent-color: var(--green);">
+              </div>
+              <div class="setting-row">
+                <label for="systemPrompt">System Prompt (Optional)</label>
+                <p>Prepended as a system message to every chat request.</p>
+                <textarea id="systemPrompt" placeholder="e.g., You are a helpful, concise assistant."></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const $ = id => document.getElementById(id);
+      const messagesEl = $("messages");
+      const messageInput = $("messageInput");
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+
+      let conversation = [];
+      let logs = [];
+      let pendingFiles = [];
+      let busy = false;
+
+      const ICONS = {
+        sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+        moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+        eye: '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+        eyeOff: '<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/>',
+        check: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+        alert: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+        user: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+        bot: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>'
+      };
+
+      const timeNow = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const escapeHtml = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+      // Theme
+      function applyTheme(light) {
+        document.body.classList.toggle("light", light);
+        $("themeIcon").innerHTML = light ? ICONS.moon : ICONS.sun;
+        if (themeMeta) themeMeta.setAttribute("content", light ? "#f4f7f5" : "#070c0a");
+      }
+
+      if (localStorage.getItem("apiChatTesterTheme") === "light") applyTheme(true);
+
+      $("themeToggle").addEventListener("click", () => {
+        const light = !document.body.classList.contains("light");
+        applyTheme(light);
+        localStorage.setItem("apiChatTesterTheme", light ? "light" : "dark");
+      });
+
+      // Navigation
+      function switchView(name) {
+        document.querySelectorAll(".nav-item").forEach(btn => btn.classList.toggle("active", btn.dataset.view === name));
+        document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === `view-${name}`));
+        if (name === "saved") renderSaved();
+        if (name === "logs") renderLogs();
+      }
+
+      document.querySelectorAll(".nav-item").forEach(btn => {
+        btn.addEventListener("click", () => switchView(btn.dataset.view));
+      });
+
+      // Presets
+      document.querySelectorAll(".preset-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".preset-pill").forEach(p => p.classList.remove("active"));
+          btn.classList.add("active");
+          $("provider").value = btn.dataset.url;
+          $("model").value = btn.dataset.model;
+          $("model").placeholder = btn.dataset.model;
+          $("apiKey").focus();
+        });
+      });
+
+      // Temperature slider
+      $("tempRange").addEventListener("input", e => {
+        $("tempVal").textContent = e.target.value;
+      });
+
+      function shortModelName(name) {
+        if (!name) return "";
+        const base = name.split("/").pop().split(":")[0];
+        return base.length > 22 ? base.slice(0, 20) + "…" : base;
+      }
+
+      function setConnection(label, state = "idle", fullTitle = "") {
+        const el = $("connectionStatus");
+        $("connectionLabel").textContent = label;
+        el.title = fullTitle || label;
+        el.className = "status-pill" + (state !== "idle" ? ` ${state}` : "");
+      }
+
+      function showResult(ok, title, description) {
+        const box = $("result");
+        box.hidden = false;
+        box.classList.toggle("error", !ok);
+        $("resultIcon").innerHTML = ok ? ICONS.check : ICONS.alert;
+        $("resultTitle").textContent = title;
+        $("resultDescription").textContent = description;
+      }
+
+      function addLog(status, ok, endpoint, model, ms, detail) {
+        logs.unshift({ status, ok, endpoint, model, ms, detail, time: timeNow() });
+        if (logs.length > 50) logs.pop();
+      }
+
+      function renderLogs() {
+        const list = $("logList");
+        if (!logs.length) {
+          list.innerHTML = '<p style="color: var(--muted);">No requests made in this session yet.</p>';
+          return;
+        }
+        list.innerHTML = logs.map(l => `
+      <div class="log-item">
+        <div class="log-left">
+          <span class="log-badge ${l.ok ? "" : "err"}">${escapeHtml(l.status)}</span>
+          <div class="log-meta">
+            <strong>POST ${escapeHtml(l.endpoint)}</strong>
+            <span>${escapeHtml(l.model)} · ${escapeHtml(l.detail)}</span>
+          </div>
+        </div>
+        <span class="log-time">${l.ms}ms · ${l.time}</span>
+      </div>
+    `).join("");
+      }
+
+      $("clearLogsBtn").addEventListener("click", () => {
+        logs = [];
+        renderLogs();
+      });
+
+      function addMessage(role, text, { error = false, typing = false, attachments = [], detectedModel = "" } = {}) {
+        const empty = messagesEl.querySelector(".empty-state");
+        if (empty) empty.remove();
+
+        const row = document.createElement("div");
+        row.className = `message-row ${role}`;
+
+        const avatar = document.createElement("div");
+        avatar.className = "msg-avatar";
+        avatar.innerHTML = role === "user" ? ICONS.user : ICONS.bot;
+
+        const body = document.createElement("div");
+        body.className = "msg-body";
+
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+        const time = document.createElement("span");
+        time.textContent = timeNow();
+        meta.append(time);
+
+        let modelBadge = null;
+        if (role === "assistant") {
+          modelBadge = document.createElement("span");
+          modelBadge.className = "model-badge";
+          if (detectedModel) {
+            modelBadge.textContent = detectedModel;
+          } else {
+            modelBadge.hidden = true;
+          }
+          meta.append(modelBadge);
+
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "copy-btn";
+          copyBtn.textContent = "Copy";
+          copyBtn.addEventListener("click", () => {
+            navigator.clipboard?.writeText(bubble.textContent).then(() => {
+              copyBtn.textContent = "Copied";
+              setTimeout(() => { copyBtn.textContent = "Copy"; }, 1400);
+            });
+          });
+          meta.append(copyBtn);
+        }
+
+        const bubble = document.createElement("div");
+        bubble.className = "bubble" + (error ? " error" : "");
+        if (typing) {
+          bubble.innerHTML = '<div class="typing-dots" aria-label="Thinking"><span></span><span></span><span></span></div>';
+        } else {
+          if (attachments.length) {
+            const attWrap = document.createElement("div");
+            attWrap.className = "bubble-attachments";
+            attachments.forEach(att => {
+              if (att.kind === "image") {
+                const img = document.createElement("img");
+                img.className = "bubble-img";
+                img.src = att.dataUrl;
+                img.alt = att.name;
+                attWrap.append(img);
+              } else {
+                const tag = document.createElement("span");
+                tag.className = "bubble-file-tag";
+                tag.textContent = `📄 ${att.name}`;
+                attWrap.append(tag);
+              }
+            });
+            bubble.append(attWrap);
+          }
+          if (text) {
+            const textNode = document.createElement("div");
+            textNode.textContent = text;
+            bubble.append(textNode);
+          }
+        }
+
+        body.append(meta, bubble);
+        row.append(avatar, body);
+        messagesEl.append(row);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+        bubble.setDetectedModel = name => {
+          if (modelBadge && name) {
+            modelBadge.textContent = name;
+            modelBadge.hidden = false;
+          }
+        };
+        return bubble;
+      }
+
+      function getConfig() {
+        const provider = $("provider").value.trim().replace(/\/+$/, "");
+        const model = $("model").value.trim();
+        const apiKey = $("apiKey").value.trim();
+        if (!provider) throw Error("Enter a provider URL.");
+        if (!/^https?:\/\//i.test(provider)) throw Error("Provider URL must start with http:// or https://.");
+        if (!model) throw Error("Enter a model name.");
+        if (!apiKey) throw Error("Enter an API key.");
+        return {
+          endpoint: /\/chat\/completions$/i.test(provider) ? provider : `${provider}/chat/completions`,
+          provider,
+          model,
+          apiKey
+        };
+      }
+
+      async function requestModel(payload) {
+        const c = getConfig();
+        const sys = $("systemPrompt").value.trim();
+        const messages = sys ? [{ role: "system", content: sys }, ...payload] : payload;
+        const temp = parseFloat($("tempRange").value) || 0.7;
+        const t0 = performance.now();
+
+        try {
+          const response = await fetch(c.endpoint, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${c.apiKey}`
+            },
+            body: JSON.stringify({ model: c.model, messages, temperature: temp })
+          });
+
+          const ms = Math.round(performance.now() - t0);
+          const raw = await response.text();
+          let data = null;
+          try { data = JSON.parse(raw); } catch (_) { }
+
+          if (!response.ok) {
+            const msg = `HTTP ${response.status}: ${data?.error?.message || data?.message || raw.slice(0, 500) || response.statusText}`;
+            addLog(`HTTP ${response.status}`, false, c.endpoint, c.model, ms, data?.error?.message || response.statusText);
+            throw Error(msg);
+          }
+
+          const answer = data?.choices?.[0]?.message?.content;
+          if (typeof answer !== "string" || !answer.trim()) {
+            addLog(`HTTP ${response.status}`, false, c.endpoint, c.model, ms, "Missing choices[0].message.content");
+            throw Error("The API responded, but no text was found at choices[0].message.content.");
+          }
+
+          const detectedModel = (typeof data?.model === "string" && data.model.trim())
+            || response.headers.get("x-model")
+            || response.headers.get("openai-model")
+            || c.model;
+
+          addLog(`HTTP ${response.status}`, true, c.endpoint, detectedModel, ms, "OK");
+          return { answer, detectedModel };
+        } catch (err) {
+          if (!err.message.startsWith("HTTP ") && !err.message.startsWith("The API responded")) {
+            addLog("ERR", false, c.endpoint, c.model, Math.round(performance.now() - t0), err.message);
+          }
+          throw err;
+        }
+      }
+
+      function setBusy(v) {
+        busy = v;
+        $("testButton").disabled = v;
+        $("sendButton").disabled = v;
+      }
+
+      async function testConnection() {
+        if (busy) return;
+        try {
+          const c = getConfig();
+          setBusy(true);
+          setConnection("Testing…", "testing");
+          showResult(true, "Testing connection…", "Waiting for provider response.");
+          const { answer: reply, detectedModel } = await requestModel([{ role: "user", content: "Reply with exactly: API connection successful." }]);
+          showResult(true, "Connection Successful", `Detected model: ${detectedModel} · Reply: ${reply}`);
+          setConnection(`Connected · ${shortModelName(detectedModel)}`, "connected", detectedModel);
+        } catch (e) {
+          showResult(false, "Connection Failed", e.message);
+          setConnection("Connection failed", "failed");
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      // File Upload & Attachments
+      const TEXT_EXT_RE = /\.(txt|md|markdown|json|csv|tsv|js|mjs|cjs|ts|tsx|jsx|py|rb|go|rs|java|c|cpp|h|hpp|cs|php|html|htm|css|scss|xml|yaml|yml|toml|ini|conf|log|sql|sh|bash|zsh|env)$/i;
+
+      function formatBytes(bytes) {
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+      }
+
+      function renderAttachments() {
+        const bar = $("attachmentsBar");
+        if (!pendingFiles.length) {
+          bar.hidden = true;
+          bar.innerHTML = "";
+          return;
+        }
+        bar.hidden = false;
+        bar.innerHTML = pendingFiles.map((f, i) => `
+          <div class="attachment-chip">
+            ${f.kind === "image"
+            ? `<img class="attachment-thumb" src="${f.dataUrl}" alt="${escapeHtml(f.name)}">`
+            : `<div class="attachment-file-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg></div>`
+          }
+            <div class="attachment-info">
+              <span class="attachment-name" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</span>
+              <span class="attachment-size">${formatBytes(f.size)}</span>
+            </div>
+            <button type="button" class="attachment-remove" data-remove-file="${i}" aria-label="Remove ${escapeHtml(f.name)}">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+          </div>
+        `).join("");
+
+        bar.querySelectorAll("[data-remove-file]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            pendingFiles.splice(Number(btn.dataset.removeFile), 1);
+            renderAttachments();
+          });
+        });
+      }
+
+      function handleFiles(fileList) {
+        Array.from(fileList).forEach(file => {
+          if (file.type.startsWith("image/")) {
+            if (file.size > 10 * 1024 * 1024) {
+              showResult(false, "Image too large", `${file.name} exceeds 10 MB.`);
+              return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+              pendingFiles.push({ name: file.name, size: file.size, kind: "image", dataUrl: reader.result });
+              renderAttachments();
+            };
+            reader.readAsDataURL(file);
+          } else if (file.type.startsWith("text/") || file.type === "application/json" || file.type === "application/xml" || TEXT_EXT_RE.test(file.name)) {
+            const reader = new FileReader();
+            reader.onload = () => {
+              let text = String(reader.result || "");
+              const MAX_CHARS = 150000;
+              if (text.length > MAX_CHARS) {
+                text = text.slice(0, MAX_CHARS) + "\n\n[Truncated at 150,000 characters]";
+              }
+              pendingFiles.push({ name: file.name, size: file.size, kind: "text", text });
+              renderAttachments();
+            };
+            reader.readAsText(file);
+          } else {
+            showResult(false, "Unsupported file type", `${file.name} is a binary file. Upload images or text/code/JSON/CSV/Markdown files.`);
+          }
+        });
+      }
+
+      $("attachBtn").addEventListener("click", () => $("fileInput").click());
+      $("fileInput").addEventListener("change", e => {
+        if (e.target.files.length) handleFiles(e.target.files);
+        e.target.value = "";
+      });
+
+      const chatPanel = document.querySelector(".chat-panel");
+      chatPanel.addEventListener("dragover", e => {
+        e.preventDefault();
+        chatPanel.classList.add("drag-over");
+      });
+      chatPanel.addEventListener("dragleave", e => {
+        if (!chatPanel.contains(e.relatedTarget)) chatPanel.classList.remove("drag-over");
+      });
+      chatPanel.addEventListener("drop", e => {
+        e.preventDefault();
+        chatPanel.classList.remove("drag-over");
+        if (e.dataTransfer?.files?.length) handleFiles(e.dataTransfer.files);
+      });
+
+      messageInput.addEventListener("paste", e => {
+        const items = Array.from(e.clipboardData?.items || []);
+        const imageFiles = items.filter(it => it.type.startsWith("image/")).map(it => it.getAsFile()).filter(Boolean);
+        if (imageFiles.length) handleFiles(imageFiles);
+      });
+
+      async function sendMessage(text, files = []) {
+        if (busy) return;
+        try {
+          getConfig();
+        } catch (e) {
+          addMessage("assistant", e.message, { error: true });
+          showResult(false, "Configuration needed", e.message);
+          return;
+        }
+
+        setBusy(true);
+        addMessage("user", text, { attachments: files });
+        const pending = addMessage("assistant", "", { typing: true });
+
+        const textFiles = files.filter(f => f.kind === "text");
+        const imageFiles = files.filter(f => f.kind === "image");
+
+        let combinedText = text;
+        if (textFiles.length) {
+          const blocks = textFiles.map(f => `[Attached file: ${f.name}]\n\`\`\`\n${f.text}\n\`\`\``).join("\n\n");
+          combinedText = combinedText ? `${combinedText}\n\n${blocks}` : blocks;
+        }
+
+        const apiContent = imageFiles.length
+          ? [
+            ...(combinedText ? [{ type: "text", text: combinedText }] : [{ type: "text", text: "Please analyze the attached image(s)." }]),
+            ...imageFiles.map(f => ({ type: "image_url", image_url: { url: f.dataUrl } }))
+          ]
+          : combinedText;
+
+        const next = [...conversation, { role: "user", content: apiContent }];
+        setConnection("Connecting…", "testing");
+
+        try {
+          const { answer: reply, detectedModel } = await requestModel(next);
+          pending.textContent = reply;
+          pending.setDetectedModel(detectedModel);
+          conversation = [...next, { role: "assistant", content: reply }];
+          setConnection(`Connected · ${shortModelName(detectedModel)}`, "connected", detectedModel);
+        } catch (e) {
+          pending.textContent = `Request failed: ${e.message}`;
+          pending.classList.add("error");
+          setConnection("Request failed", "failed");
+        } finally {
+          setBusy(false);
+          messageInput.focus();
+          messagesEl.scrollTop = messagesEl.scrollHeight;
+        }
+      }
+
+      // Auto-resize composer
+      function resizeInput() {
+        messageInput.style.height = "auto";
+        messageInput.style.height = Math.min(messageInput.scrollHeight, 120) + "px";
+      }
+
+      messageInput.addEventListener("input", resizeInput);
+      messageInput.addEventListener("keydown", e => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          $("chatForm").requestSubmit();
+        }
+      });
+
+      $("testButton").addEventListener("click", testConnection);
+
+      $("chatForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const t = messageInput.value.trim();
+        if ((t || pendingFiles.length) && !busy) {
+          const filesToSend = [...pendingFiles];
+          pendingFiles = [];
+          renderAttachments();
+          messageInput.value = "";
+          resizeInput();
+          sendMessage(t, filesToSend);
+        }
+      });
+
+      $("clearButton").addEventListener("click", () => {
+        conversation = [];
+        messagesEl.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-badge">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+        </div>
+        <strong>Start a Conversation</strong>
+        <p>Your model is ready. Send a message to test the API.</p>
+      </div>`;
+      });
+
+      $("toggleKey").addEventListener("click", () => {
+        const i = $("apiKey");
+        const show = i.type === "password";
+        i.type = show ? "text" : "password";
+        $("eyeIcon").innerHTML = show ? ICONS.eyeOff : ICONS.eye;
+        $("toggleKey").setAttribute("aria-label", show ? "Hide API key" : "Show API key");
+      });
+
+      // Saved Setups
+      function saveCurrentSetup() {
+        const provider = $("provider").value.trim();
+        const model = $("model").value.trim();
+        if (!provider || !model) {
+          showResult(false, "Cannot save setup", "Enter a provider URL and model name first.");
+          return;
+        }
+        const saved = JSON.parse(localStorage.getItem("apiChatTesterSetups") || "[]");
+        saved.push({ provider, model });
+        localStorage.setItem("apiChatTesterSetups", JSON.stringify(saved));
+        renderSaved();
+        showResult(true, "Setup saved", "Provider URL and model name saved locally. Your API key was not saved.");
+      }
+
+      function renderSaved() {
+        const saved = JSON.parse(localStorage.getItem("apiChatTesterSetups") || "[]");
+        const grid = $("savedGrid");
+        if (!saved.length) {
+          grid.innerHTML = '<p style="color: var(--muted);">No saved setups yet. Configure a provider in Playground and click Save Current Setup.</p>';
+          return;
+        }
+        grid.innerHTML = saved.map((x, i) => `
+      <div class="saved-card">
+        <h3>${escapeHtml(x.model)}</h3>
+        <code>${escapeHtml(x.provider)}</code>
+        <div class="saved-card-actions">
+          <button class="btn primary" type="button" data-load="${i}">Load</button>
+          <button class="btn" type="button" data-del="${i}">Delete</button>
+        </div>
+      </div>
+    `).join("");
+
+        grid.querySelectorAll("[data-load]").forEach(b => b.addEventListener("click", () => {
+          const x = saved[Number(b.dataset.load)];
+          $("provider").value = x.provider;
+          $("model").value = x.model;
+          switchView("playground");
+          showResult(true, "Setup loaded", "Enter your API key to connect. API keys are never saved.");
+        }));
+
+        grid.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => {
+          saved.splice(Number(b.dataset.del), 1);
+          localStorage.setItem("apiChatTesterSetups", JSON.stringify(saved));
+          renderSaved();
+        }));
+      }
+
+      $("quickSaveBtn").addEventListener("click", saveCurrentSetup);
+      $("saveCurrentViewBtn").addEventListener("click", saveCurrentSetup);
+    })();
+  </script>
+</body>
+
+</html>
