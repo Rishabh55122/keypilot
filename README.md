@@ -20,7 +20,7 @@ A lightweight, single-file browser playground for testing API keys, inspecting m
 
 ## Features
 
-- **One-Click Provider Presets** — Instantly fill base URLs and default models for **OpenAI**, **Anthropic**, **Groq**, and **Together AI**, or enter any custom OpenAI-compatible endpoint.
+- **One-Click Provider Presets** — Instantly fill base URLs and default models for **OpenAI**, **Gemini**, **Groq**, and **Together AI**, or enter any custom OpenAI-compatible endpoint.
 - **Connection Tester** — Verify your API key and endpoint with a single click and view HTTP status codes, provider errors, and the responding model.
 - **Model Detection System** — Automatically detects the actual model returned by the provider (`data.model` or response headers), displaying a compact name in the header status pill and the full model ID above every assistant reply.
 - **File & Image Uploads** — Attach images (sent in Vision `image_url` format) and text/code/JSON/CSV/Markdown files via the paperclip button, drag-and-drop, or clipboard paste.
@@ -37,13 +37,15 @@ Enter the provider base URL (KeyPilot automatically appends `/chat/completions`)
 | Provider | Example Base URL | Example Model |
 |---|---|---|
 | **OpenAI** | `https://api.openai.com/v1` | `gpt-4o-mini` |
-| **Anthropic** | `https://api.anthropic.com/v1` | `claude-3-5-sonnet-latest` |
-| **Groq** | `https://api.groq.com/openai/v1` | `llama-3.3-70b-versatile` |
+| **Gemini** | `https://generativelanguage.googleapis.com/v1beta/openai/` | `gemini-3.5-flash-lite` |
+| **Groq** | `https://api.groq.com/openai/v1` | `openai/gpt-oss-120b` |
 | **Together AI** | `https://api.together.xyz/v1` | `meta-llama/Llama-3.3-70B-Instruct-Turbo` |
 | **OpenRouter / Custom** | `https://openrouter.ai/api/v1` | Any supported model ID |
 
 > [!NOTE]
 > Model availability and endpoint URLs vary by provider account. If a request fails, verify that your provider supports the OpenAI-compatible `/chat/completions` format.
+
+> Anthropic is intentionally not a preset: its native API uses its own Messages format, not OpenAI-compatible `/chat/completions`, so it will not work with this tool directly. Use an OpenAI-compatible proxy if you need Claude here.
 
 ---
 
